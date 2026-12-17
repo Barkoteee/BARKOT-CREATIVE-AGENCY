@@ -1,16 +1,13 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import {
-  AlertCircle,
   Check,
   CheckCircle2,
   ChevronDown,
   Copy,
-  Loader2,
   Mail,
   Maximize2,
   Minimize2,
-  Sparkles,
   X,
 } from 'lucide-react';
 import type { PortfolioProject } from '../data/studioData';
@@ -254,10 +251,9 @@ export function ProjectInquiryModal({
   const [scope, setScope] = useState(initialScope || 'Brand Identity & Systems');
   const [notes, setNotes] = useState('');
   const [honeypot, setHoneypot] = useState('');
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [submitError, setSubmitError] = useState<string | null>(null);
   const [submitted, setSubmitted] = useState(false);
   const [copied, setCopied] = useState(false);
+  const telegramAnchorRef = useRef<HTMLAnchorElement>(null);
 
   useEffect(() => {
     if (initialScope) setScope(initialScope);
@@ -282,93 +278,106 @@ export function ProjectInquiryModal({
     notes.trim() || 'Not specified',
   ].join('\n');
 
+  const telegramMessage = [
+    'New Project Brief — Barkot Studio',
+    `Name: ${name.trim() || 'Client'}`,
+    `Email: ${email.trim() || 'Not provided'}`,
+    `Service: ${scope}`,
+    `Details: ${notes.trim() || 'Not specified'}`,
+  ].join('\n');
+
+  const telegramUrl = `https://t.me/BarkotR?text=${encodeURIComponent(telegramMessage)}`;
+
   const mailtoUrl = `mailto:barkotteketel943@gmail.com?subject=${encodeURIComponent(
     subjectText
   )}&body=${encodeURIComponent(bodyText)}`;
 
-  const handleSubmit = async (e: FormEvent) => {
+  const copyTextToClipboard = async (text: string): Promise<boolean> => {
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(text);
+        return true;
+      }
+    } catch {
+      // Fallback for restricted preview frames
+    }
+
+    try {
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.setAttribute('readonly', '');
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      const ok = document.execCommand('copy');
+      document.body.removeChild(textarea);
+      return ok;
+    } catch {
+      return false;
+    }
+  };
+
+  const sendEmailBackup = () => {
+    const web3FormsKey = (import.meta.env.VITE_WEB3FORMS_ACCESS_KEY as string | undefined)?.trim();
+    const endpoint = web3FormsKey
+      ? 'https://api.web3forms.com/submit'
+      : 'https://formsubmit.co/ajax/barkotteketel943@gmail.com';
+
+    const payload = web3FormsKey
+      ? {
+          access_key: web3FormsKey,
+          from_name: 'Barkot Studio | Creative Agency',
+          subject: subjectText,
+          name: name.trim(),
+          email: email.trim(),
+          replyto: email.trim(),
+          discipline: scope,
+          message: notes.trim() || 'Not specified',
+        }
+      : {
+          name: name.trim(),
+          email: email.trim(),
+          _replyto: email.trim(),
+          _subject: subjectText,
+          discipline: scope,
+          message: notes.trim() || 'Not specified',
+          _template: 'table',
+        };
+
+    fetch(endpoint, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Accept: 'application/json',
+      },
+      body: JSON.stringify(payload),
+    }).catch(() => undefined);
+  };
+
+  const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
     if (honeypot) return;
     if (!name.trim() || !email.trim()) return;
 
-    setIsSubmitting(true);
-    setSubmitError(null);
-
-    const web3FormsKey = (import.meta.env.VITE_WEB3FORMS_ACCESS_KEY as string | undefined)?.trim();
-
-    try {
-      const endpoint = web3FormsKey
-        ? 'https://api.web3forms.com/submit'
-        : 'https://formsubmit.co/ajax/barkotteketel943@gmail.com';
-
-      const payload = web3FormsKey
-        ? {
-            access_key: web3FormsKey,
-            from_name: 'Barkot Studio | Creative Agency',
-            subject: subjectText,
-            name: name.trim(),
-            email: email.trim(),
-            replyto: email.trim(),
-            discipline: scope,
-            message: notes.trim() || 'Not specified',
-          }
-        : {
-            name: name.trim(),
-            email: email.trim(),
-            _replyto: email.trim(),
-            _subject: subjectText,
-            discipline: scope,
-            message: notes.trim() || 'Not specified',
-            _template: 'table',
-          };
-
-      const response = await fetch(endpoint, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Accept: 'application/json',
-        },
-        body: JSON.stringify(payload),
-      });
-
-      const result = (await response.json().catch(() => ({}))) as {
-        success?: boolean | string;
-        message?: string;
-      };
-
-      const ok =
-        response.ok && result.success !== false && result.success !== 'false';
-
-      if (!ok) {
-        throw new Error(result.message || 'Unable to submit brief right now.');
-      }
-
-      setSubmitted(true);
-    } catch {
-      setSubmitError(
-        'Direct web-form delivery could not reach the mail relay. You can send via your email app, copy the brief, or message on Telegram below.'
-      );
-    } finally {
-      setIsSubmitting(false);
-    }
+    copyTextToClipboard(telegramMessage).then((ok) => {
+      if (ok) setCopied(true);
+    });
+    sendEmailBackup();
+    setSubmitted(true);
+    telegramAnchorRef.current?.click();
   };
 
   const handleCopyBrief = async () => {
-    try {
-      await navigator.clipboard.writeText(
-        `To: barkotteketel943@gmail.com\nSubject: ${subjectText}\n\n${bodyText}`
-      );
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 2000);
-    } catch {
-      setCopied(false);
+    const ok = await copyTextToClipboard(telegramMessage);
+    setCopied(ok);
+    if (ok) {
+      window.setTimeout(() => setCopied(false), 2500);
     }
   };
 
   const resetAndClose = () => {
     setSubmitted(false);
-    setSubmitError(null);
-    setIsSubmitting(false);
     setCopied(false);
     setName('');
     setEmail('');
@@ -451,9 +460,21 @@ export function ProjectInquiryModal({
                     Start a Project
                   </h3>
                   <p className="text-xs sm:text-[13px] text-[#52525B] dark:text-zinc-400 mt-1">
-                    Share your brief directly with Barkot Studio—we reply within 24 hours.
+                    Fill in your brief—we&apos;ll copy it to your clipboard and pre-fill it in Telegram (@BarkotR).
                   </p>
                 </div>
+
+                {/* Hidden Telegram launcher triggered synchronously on form submit */}
+                <a
+                  ref={telegramAnchorRef}
+                  href={telegramUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hidden"
+                  aria-hidden="true"
+                >
+                  Open Telegram
+                </a>
 
                 <motion.button
                   type="button"
@@ -473,40 +494,70 @@ export function ProjectInquiryModal({
                   initial={{ opacity: 0, scale: 0.95, y: 8 }}
                   animate={{ opacity: 1, scale: 1, y: 0 }}
                   transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
-                  className="py-5 text-center space-y-5"
+                  className="py-3 text-center space-y-4"
                 >
                   <motion.div
                     initial={{ scale: 0, rotate: -35 }}
                     animate={{ scale: 1, rotate: 0 }}
                     transition={{ type: 'spring', stiffness: 380, damping: 18 }}
-                    className="w-16 h-16 rounded-full bg-gradient-to-br from-[#DF2734]/20 to-emerald-500/20 border border-[#DF2734]/30 text-[#DF2734] dark:text-white flex items-center justify-center mx-auto shadow-[0_12px_30px_-8px_rgba(223,39,52,0.4)]"
+                    className="w-14 h-14 rounded-full bg-gradient-to-br from-[#DF2734]/20 to-emerald-500/20 border border-[#DF2734]/30 text-[#DF2734] dark:text-white flex items-center justify-center mx-auto shadow-[0_12px_30px_-8px_rgba(223,39,52,0.4)]"
                   >
-                    <CheckCircle2 className="w-8 h-8 text-[#DF2734]" aria-hidden="true" />
+                    <CheckCircle2 className="w-7 h-7 text-[#DF2734]" aria-hidden="true" />
                   </motion.div>
 
-                  <div className="space-y-2">
-                    <h4 className="text-2xl font-bold text-[#111216] dark:text-white tracking-tight">
-                      Brief Sent Successfully
+                  <div className="space-y-1.5">
+                    <h4 className="text-xl sm:text-2xl font-bold text-[#111216] dark:text-white tracking-tight">
+                      Brief Ready in Telegram
                     </h4>
-                    <p className="text-sm text-[#52525B] dark:text-zinc-300 max-w-md mx-auto leading-relaxed">
-                      Thank you, {name}. Your{' '}
-                      <span className="font-semibold text-[#DF2734]">{scope}</span> brief has been
-                      submitted directly to{' '}
-                      <span className="font-semibold text-[#111216] dark:text-white">
-                        barkotteketel943@gmail.com
-                      </span>
-                      .
+                    <p className="text-xs sm:text-sm text-[#52525B] dark:text-zinc-300 max-w-md mx-auto leading-relaxed">
+                      {copied
+                        ? 'Your project brief is copied to your clipboard and pre-filled in @BarkotR’s chat box.'
+                        : 'Your project brief is pre-filled in @BarkotR’s Telegram typing box—just hit Send.'}
                     </p>
                   </div>
 
-                  <div className="pt-2 flex flex-col sm:flex-row items-center justify-center gap-3">
+                  {/* Preview of copied / pre-filled brief */}
+                  <div className="text-left rounded-2xl bg-[#FAFAFA] dark:bg-[#161926] border border-black/[0.06] dark:border-white/10 p-3.5 sm:p-4 space-y-2.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400 dark:text-zinc-500">
+                        Copied Brief Preview
+                      </span>
+                      <button
+                        type="button"
+                        onClick={handleCopyBrief}
+                        className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white dark:bg-white/10 border border-black/[0.08] dark:border-white/15 text-[11px] font-semibold text-[#111216] dark:text-white hover:border-[#DF2734] transition-colors cursor-pointer"
+                      >
+                        {copied ? (
+                          <>
+                            <Check className="w-3 h-3 text-emerald-500" aria-hidden="true" />
+                            <span>Copied</span>
+                          </>
+                        ) : (
+                          <>
+                            <Copy className="w-3 h-3" aria-hidden="true" />
+                            <span>Copy Brief</span>
+                          </>
+                        )}
+                      </button>
+                    </div>
+                    <pre className="text-xs font-sans whitespace-pre-wrap text-[#27272A] dark:text-zinc-200 leading-relaxed">
+                      {telegramMessage}
+                    </pre>
+                  </div>
+
+                  <div className="pt-1 flex flex-col sm:flex-row items-center justify-center gap-3">
                     <motion.a
-                      href="https://t.me/BarkotR"
+                      href={telegramUrl}
                       target="_blank"
                       rel="noopener noreferrer"
+                      onClick={() => {
+                        copyTextToClipboard(telegramMessage).then((ok) => {
+                          if (ok) setCopied(true);
+                        });
+                      }}
                       whileHover={{ y: -2, scale: 1.02 }}
                       whileTap={{ scale: 0.96 }}
-                      className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 rounded-full bg-[#DF2734] hover:bg-[#C41E2A] text-white text-sm font-semibold shadow-[0_14px_30px_-10px_rgba(223,39,52,0.55)] transition-colors"
+                      className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-[#DF2734] hover:bg-[#C41E2A] text-white text-sm font-semibold shadow-[0_14px_30px_-10px_rgba(223,39,52,0.55)] transition-colors"
                     >
                       <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" className="w-4 h-4">
                         <path
@@ -514,7 +565,7 @@ export function ProjectInquiryModal({
                           fill="currentColor"
                         />
                       </svg>
-                      <span>Talk Directly on Telegram</span>
+                      <span>Open @BarkotR on Telegram</span>
                     </motion.a>
 
                     <KineticPillButton
@@ -650,45 +701,6 @@ export function ProjectInquiryModal({
                     />
                   </motion.div>
 
-                  {submitError && (
-                    <motion.div
-                      initial={{ opacity: 0, y: 6 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      className="rounded-2xl bg-[#DF2734]/10 backdrop-blur-md border border-[#DF2734]/30 p-3.5 space-y-3"
-                    >
-                      <div className="flex items-start gap-2.5 text-xs text-[#DF2734] font-medium leading-relaxed">
-                        <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
-                        <span>{submitError}</span>
-                      </div>
-                      <div className="flex flex-wrap items-center gap-2">
-                        <a
-                          href={mailtoUrl}
-                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#DF2734] text-white text-xs font-semibold hover:bg-[#C41E2A] transition-colors"
-                        >
-                          <Mail className="w-3.5 h-3.5" aria-hidden="true" />
-                          <span>Open Email Draft</span>
-                        </a>
-                        <button
-                          type="button"
-                          onClick={handleCopyBrief}
-                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/80 dark:bg-[#11131C]/80 border border-black/10 dark:border-white/15 text-xs font-semibold text-[#111216] dark:text-white cursor-pointer"
-                        >
-                          {copied ? (
-                            <>
-                              <Check className="w-3.5 h-3.5 text-emerald-500" aria-hidden="true" />
-                              <span>Copied</span>
-                            </>
-                          ) : (
-                            <>
-                              <Copy className="w-3.5 h-3.5" aria-hidden="true" />
-                              <span>Copy Brief</span>
-                            </>
-                          )}
-                        </button>
-                      </div>
-                    </motion.div>
-                  )}
-
                   <motion.div
                     initial={{ opacity: 0, y: 8 }}
                     animate={{ opacity: 1, y: 0 }}
@@ -697,46 +709,47 @@ export function ProjectInquiryModal({
                   >
                     <KineticPillButton
                       type="submit"
-                      disabled={isSubmitting}
                       variant="crimson"
-                      showArrow={!isSubmitting}
                       className="w-full pl-6 pr-2 py-2.5 justify-between shadow-[0_18px_40px_-10px_rgba(223,39,52,0.6)]"
                     >
-                      {isSubmitting ? (
-                        <span className="inline-flex items-center gap-2">
-                          <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
-                          <span>Sending Brief...</span>
-                        </span>
-                      ) : (
-                        <span className="inline-flex items-center gap-2">
-                          <Sparkles className="w-4 h-4" aria-hidden="true" />
-                          <span>Send Brief Directly</span>
-                        </span>
-                      )}
+                      <span className="inline-flex items-center gap-2">
+                        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" className="w-4 h-4">
+                          <path
+                            d="M21.2 4.4L2.9 11.5c-1.2.5-1.2 1.2-.2 1.5l4.7 1.5 10.9-6.9c.5-.3 1-.1.6.2l-8.8 8-.3 4.9c.5 0 .7-.2 1-.5l2.3-2.2 4.8 3.5c.9.5 1.5.2 1.7-.8l3.1-14.6c.3-1.3-.5-1.9-1.5-1.7z"
+                            fill="currentColor"
+                          />
+                        </svg>
+                        <span>Send to Telegram (@BarkotR)</span>
+                      </span>
                     </KineticPillButton>
 
-                    <motion.a
-                      href="https://t.me/BarkotR"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      whileHover={{ y: -2, scale: 1.01 }}
-                      whileTap={{ scale: 0.98 }}
-                      transition={{ type: 'spring', stiffness: 420, damping: 24 }}
-                      className="group w-full inline-flex items-center justify-center gap-2.5 py-2.5 px-5 rounded-full border border-black/10 dark:border-white/15 bg-white/60 dark:bg-white/[0.06] backdrop-blur-md hover:border-[#DF2734]/60 hover:bg-[#DF2734]/[0.06] dark:hover:bg-[#DF2734]/15 text-sm font-semibold text-[#111216] dark:text-white transition-all duration-200"
-                    >
-                      <svg
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        aria-hidden="true"
-                        className="w-4 h-4 text-[#DF2734] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                      <button
+                        type="button"
+                        onClick={handleCopyBrief}
+                        className="inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-full border border-black/10 dark:border-white/15 bg-white/60 dark:bg-white/[0.06] backdrop-blur-md hover:border-[#DF2734]/60 text-xs sm:text-sm font-semibold text-[#111216] dark:text-white transition-all cursor-pointer"
                       >
-                        <path
-                          d="M21.2 4.4L2.9 11.5c-1.2.5-1.2 1.2-.2 1.5l4.7 1.5 10.9-6.9c.5-.3 1-.1.6.2l-8.8 8-.3 4.9c.5 0 .7-.2 1-.5l2.3-2.2 4.8 3.5c.9.5 1.5.2 1.7-.8l3.1-14.6c.3-1.3-.5-1.9-1.5-1.7z"
-                          fill="currentColor"
-                        />
-                      </svg>
-                      <span>Talk Directly on Telegram</span>
-                    </motion.a>
+                        {copied ? (
+                          <>
+                            <Check className="w-4 h-4 text-emerald-500" aria-hidden="true" />
+                            <span>Copied to Clipboard</span>
+                          </>
+                        ) : (
+                          <>
+                            <Copy className="w-4 h-4 text-[#DF2734]" aria-hidden="true" />
+                            <span>Copy Brief</span>
+                          </>
+                        )}
+                      </button>
+
+                      <a
+                        href={mailtoUrl}
+                        className="inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-full border border-black/10 dark:border-white/15 bg-white/60 dark:bg-white/[0.06] backdrop-blur-md hover:border-[#DF2734]/60 text-xs sm:text-sm font-semibold text-[#111216] dark:text-white transition-all"
+                      >
+                        <Mail className="w-4 h-4 text-[#DF2734]" aria-hidden="true" />
+                        <span>Email Instead</span>
+                      </a>
+                    </div>
                   </motion.div>
                 </form>
               )}

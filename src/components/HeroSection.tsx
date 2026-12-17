@@ -16,7 +16,7 @@ export default function HeroSection({
   return (
     <section
       id="top"
-      className="relative flex flex-col items-center justify-center px-4 sm:px-6 lg:px-10 text-center pt-24 sm:pt-32 md:pt-44 pb-12 sm:pb-16 overflow-hidden bg-[#FAFAFA] dark:bg-[#090A0F] transition-colors duration-300"
+      className="relative min-h-screen min-h-[100svh] flex flex-col items-center justify-center px-4 sm:px-6 lg:px-10 text-center pt-24 sm:pt-28 md:pt-32 pb-10 sm:pb-12 overflow-hidden bg-[#FAFAFA] dark:bg-[#090A0F] transition-colors duration-300"
     >
       {/* Signature radial dot-matrix grid */}
       <div className="absolute inset-0 z-0 pointer-events-none hero-dot-grid" />
