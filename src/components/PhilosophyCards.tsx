@@ -215,8 +215,11 @@ export default function PhilosophyCards() {
           <span className="text-[11px] sm:text-[12px] font-semibold tracking-wide text-[#DF2734] uppercase">
             Design Philosophy
           </span>
-          <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-[42px] font-bold text-[#111216] dark:text-white leading-[1.15] tracking-tight max-w-4xl">
-            Most brand identities fail. Not from lack of talent, but from lack of system.
+          <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-[42px] font-bold text-[#111216] dark:text-white leading-[1.12] tracking-tight max-w-3xl">
+            Brands don&apos;t lack talent.{' '}
+            <span className="font-artsy italic font-normal text-[1.1em] text-[#DF2734]">
+              They lack a system.
+            </span>
           </h2>
         </div>
 
@@ -241,7 +244,7 @@ export default function PhilosophyCards() {
                     : 'bg-white text-[#111216] border border-black/[0.07] shadow-[0_20px_48px_-24px_rgba(0,0,0,0.1)]'
                 }`}
               >
-                <div className="p-5 sm:p-6 pb-2">
+                <div className="p-5 sm:p-6 pb-2 text-center">
                   <span
                     className={`text-[11px] font-semibold tracking-wide block mb-2 ${style.kickerColor}`}
                   >
@@ -253,7 +256,7 @@ export default function PhilosophyCards() {
                     isDarkCard={style.isDark}
                   />
                   <p
-                    className={`text-[13px] sm:text-[14px] leading-relaxed ${
+                    className={`text-[13px] sm:text-[14px] leading-relaxed mx-auto max-w-[260px] ${
                       style.isDark ? 'text-zinc-400' : 'text-[#52525B]'
                     }`}
                   >

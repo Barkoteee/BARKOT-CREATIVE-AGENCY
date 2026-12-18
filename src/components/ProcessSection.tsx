@@ -15,8 +15,8 @@ export default function ProcessSection() {
           <h2 className="text-2xl sm:text-3xl md:text-[44px] font-bold text-[#111216] dark:text-white leading-[1.1] sm:leading-[1.08] tracking-tight">
             How it works
           </h2>
-          <p className="text-[#52525B] dark:text-zinc-400 text-[14px] sm:text-base md:text-lg max-w-xl mx-auto leading-relaxed font-medium">
-            From raw creative brief to a production-ready visual language, engineered in transparent weekly sprints.
+          <p className="text-[#52525B] dark:text-zinc-400 text-[14px] sm:text-base md:text-lg max-w-lg mx-auto leading-relaxed font-medium">
+            From brief to launch-ready brand system in weekly sprints.
           </p>
         </div>
 

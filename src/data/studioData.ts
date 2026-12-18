@@ -145,25 +145,25 @@ export const PHILOSOPHY_CARDS: PhilosophyCardItem[] = [
   {
     index: '01',
     title: 'Fragmented Visuals',
-    subtitle: 'Your pitch deck, packaging, and web presence look like three unrelated companies.',
+    subtitle: 'Your deck, packaging, and web look unrelated.',
     type: 'fragmented',
   },
   {
     index: '02',
     title: 'Template Sameness',
-    subtitle: 'Off-the-shelf type pairings and trend presets erase what makes your product distinct.',
+    subtitle: 'Stock presets erase what makes you distinct.',
     type: 'template',
   },
   {
     index: '03',
     title: 'Missing Hierarchy',
-    subtitle: 'When every headline, badge, and image shouts at equal volume, nothing gets read.',
+    subtitle: 'When everything shouts, nothing gets read.',
     type: 'hierarchy',
   },
   {
     index: '04',
     title: 'Static Guidelines',
-    subtitle: 'Brand PDFs gather dust while teams improvise social cards and print layouts.',
+    subtitle: 'Unused brand PDFs while feeds look improvised.',
     type: 'static',
   },
 ];
