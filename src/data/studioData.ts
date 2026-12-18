@@ -1,3 +1,8 @@
+export interface ClientMarkItem {
+  name: string;
+  note: string;
+}
+
 export interface PhilosophyCardItem {
   index: string;
   title: string;
@@ -22,13 +27,13 @@ export interface ServiceItem {
   format: string;
 }
 
-export type ProjectCategory = 'All' | 'Brand Identity' | 'Art Direction' | 'Packaging';
+export type ProjectCategory = string;
 
 export interface PortfolioProject {
   id: string;
   title: string;
   client: string;
-  category: Exclude<ProjectCategory, 'All'>;
+  category: string;
   year: string;
   location: string;
   image: string;
@@ -49,7 +54,79 @@ export interface FaqItem {
   answer: string;
 }
 
-export const CLIENT_MARKS = [
+export interface HeroContent {
+  headlinePrefix: string;
+  headlineAccent: string;
+  subtitle: string;
+  primaryCtaLabel: string;
+  secondaryCtaLabel: string;
+  marqueeLabel: string;
+  clientMarks: ClientMarkItem[];
+}
+
+export interface PhilosophySectionContent {
+  kicker: string;
+  headline: string;
+  cards: PhilosophyCardItem[];
+}
+
+export interface ProcessSectionContent {
+  headline: string;
+  subtitle: string;
+  steps: ProcessStepItem[];
+}
+
+export interface ServicesSectionContent {
+  kicker: string;
+  headlinePrefix: string;
+  headlineMuted: string;
+  ctaLabel: string;
+  items: ServiceItem[];
+}
+
+export interface PortfolioSectionContent {
+  kicker: string;
+  headline: string;
+  description: string;
+  projects: PortfolioProject[];
+}
+
+export interface FaqSectionContent {
+  kicker: string;
+  headlinePrimary: string;
+  headlineMuted: string;
+  items: FaqItem[];
+}
+
+export interface StudioSettings {
+  brandShortName: string;
+  brandFullName: string;
+  logoUrl: string;
+  email: string;
+  telegramHandle: string;
+  telegramUrl: string;
+  tiktokHandle: string;
+  tiktokUrl: string;
+  footerCtaTitle: string;
+  footerCtaSubtitle: string;
+  footerCtaDescription: string;
+  footerCtaButton: string;
+  footerTagline: string;
+  footerDisciplines: string;
+  copyrightYear: string;
+}
+
+export interface StudioSiteContent {
+  hero: HeroContent;
+  philosophy: PhilosophySectionContent;
+  process: ProcessSectionContent;
+  services: ServicesSectionContent;
+  portfolio: PortfolioSectionContent;
+  faq: FaqSectionContent;
+  settings: StudioSettings;
+}
+
+export const CLIENT_MARKS: ClientMarkItem[] = [
   { name: 'HOT SPOT', note: 'Brand' },
   { name: 'ADIK', note: 'Car Market' },
   { name: 'KEFETA', note: 'Coffee' },
@@ -289,3 +366,67 @@ export const FAQ_ITEMS: FaqItem[] = [
       'Yes. Barkot Studio | Creative Agency partners seamlessly with founders, publishers, and cultural institutions across Europe, North America, Africa, and global remote teams.',
   },
 ];
+
+export const DEFAULT_SITE_CONTENT: StudioSiteContent = {
+  hero: {
+    headlinePrefix: 'We Build Brands',
+    headlineAccent: 'People Remember.',
+    subtitle:
+      'Barkot Studio | Creative Agency crafts distinctive brand identities, cohesive monthly social media systems, and custom-built websites—engineered for ambitious founders and growing brands.',
+    primaryCtaLabel: 'Explore Selected Work',
+    secondaryCtaLabel: 'Book a Discovery Call',
+    marqueeLabel: 'Selected Collaborations & Cultural Partners',
+    clientMarks: CLIENT_MARKS,
+  },
+  philosophy: {
+    kicker: 'Design Philosophy',
+    headline:
+      'Most brand identities fail. Not from lack of talent, but from lack of system.',
+    cards: PHILOSOPHY_CARDS,
+  },
+  process: {
+    headline: 'How it works',
+    subtitle:
+      'From raw creative brief to a production-ready visual language, engineered in transparent weekly sprints.',
+    steps: PROCESS_STEPS,
+  },
+  services: {
+    kicker: 'Capabilities',
+    headlinePrefix: 'Everything you need.',
+    headlineMuted: 'Crafted across brand, social, and web.',
+    ctaLabel: 'Discuss a Brief',
+    items: SERVICES_LIST,
+  },
+  portfolio: {
+    kicker: 'Selected Works',
+    headline: 'Brand systems built to command attention.',
+    description:
+      'Identity architecture, packaging, and visual direction crafted to stay unmistakable across screens, shelves, and social feeds.',
+    projects: PORTFOLIO_PROJECTS,
+  },
+  faq: {
+    kicker: 'FAQ',
+    headlinePrimary: 'Got a question?',
+    headlineMuted: "We've got answers.",
+    items: FAQ_ITEMS,
+  },
+  settings: {
+    brandShortName: 'Barkot Studio',
+    brandFullName: 'Barkot Studio | Creative Agency',
+    logoUrl: '/assets/optimized/barkot-logo.webp',
+    email: 'barkotteketel943@gmail.com',
+    telegramHandle: '@BarkotR',
+    telegramUrl: 'https://t.me/BarkotR',
+    tiktokHandle: '@barkoteee',
+    tiktokUrl: 'https://www.tiktok.com/@barkoteee?_r=1&_t=ZS-9BxFAw3lKkQ',
+    footerCtaTitle: 'Ready to sharpen your visual identity?',
+    footerCtaSubtitle: "Let's craft a brand system that endures.",
+    footerCtaDescription:
+      'Currently booking brand identity systems, monthly social media retainers, and custom website development.',
+    footerCtaButton: 'Start a Project',
+    footerTagline:
+      'Independent creative agency focused on memorable brand identities, monthly social media design, and custom website development.',
+    footerDisciplines: 'Brand Identity · Social Media · Website Dev',
+    copyrightYear: '2026',
+  },
+};
