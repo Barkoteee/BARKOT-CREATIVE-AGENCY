@@ -448,7 +448,7 @@ export interface FounderProfile {
 
 export const FOUNDER_PROFILE: FounderProfile = {
   kicker: 'About Me',
-  name: 'Barkot Teketel',
+  name: 'Barkot',
   role: 'Founder & Creative Director',
   location: 'Working Worldwide',
   headline: 'Design should make people pause,',
@@ -459,7 +459,7 @@ export const FOUNDER_PROFILE: FounderProfile = {
     'Instead of handing briefs off across layers of account managers, you collaborate 1-on-1 with the designer shaping your brand mark, monthly social direction, and custom-coded website from first sketch to launch.',
   portraitUrl: '/assets/optimized/barkot-founder-800.webp',
   portraitHiResUrl: '/assets/optimized/barkot-founder-1200.webp',
-  portraitAlt: 'Barkot Teketel, Founder and Creative Director at Barkot Studio',
+  portraitAlt: 'Barkot, Founder and Creative Director at Barkot Studio',
   highlights: [
     {
       label: 'Collaboration',
