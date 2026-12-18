@@ -430,3 +430,52 @@ export const DEFAULT_SITE_CONTENT: StudioSiteContent = {
     copyrightYear: '2026',
   },
 };
+
+export interface FounderProfile {
+  kicker: string;
+  name: string;
+  role: string;
+  location: string;
+  headline: string;
+  headlineAccent: string;
+  bioPrimary: string;
+  bioSecondary: string;
+  portraitUrl: string;
+  portraitHiResUrl: string;
+  portraitAlt: string;
+  highlights: { label: string; value: string; detail: string }[];
+}
+
+export const FOUNDER_PROFILE: FounderProfile = {
+  kicker: 'About Me',
+  name: 'Barkot Teketel',
+  role: 'Founder & Creative Director',
+  location: 'Working Worldwide',
+  headline: 'Design should make people pause,',
+  headlineAccent: 'recognize you, and trust you.',
+  bioPrimary:
+    "I’m Barkot—the founder and lead creative behind Barkot Studio | Creative Agency. I partner directly with ambitious founders, hospitality spaces, and growing consumer brands to turn scattered visuals into clear, unforgettable identity systems.",
+  bioSecondary:
+    'Instead of handing briefs off across layers of account managers, you collaborate 1-on-1 with the designer shaping your brand mark, monthly social direction, and custom-coded website from first sketch to launch.',
+  portraitUrl: '/assets/optimized/barkot-founder-800.webp',
+  portraitHiResUrl: '/assets/optimized/barkot-founder-1200.webp',
+  portraitAlt: 'Barkot Teketel, Founder and Creative Director at Barkot Studio',
+  highlights: [
+    {
+      label: 'Collaboration',
+      value: '1-on-1 Founder Led',
+      detail: 'Direct Telegram and sprint reviews from initial brief through final export.',
+    },
+    {
+      label: 'Core Focus',
+      value: 'Brand · Social · Web',
+      detail: 'Cohesive visual identities paired with ongoing campaigns and fast web builds.',
+    },
+    {
+      label: 'Client Trust',
+      value: 'Hospitality, Fitness & Tech',
+      detail: 'Trusted by Abugida Fitness, Koof Keet, Nora Café, Nibret Ventures, and Selam.',
+    },
+  ],
+};
+

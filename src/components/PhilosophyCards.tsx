@@ -207,7 +207,7 @@ const CARD_STYLES: Record<
 export default function PhilosophyCards() {
   return (
     <section
-      id="about"
+      id="philosophy"
       className="py-14 sm:py-20 md:py-24 px-4 sm:px-6 lg:px-10 bg-white dark:bg-[#0D0F16] relative z-10 overflow-hidden border-y border-black/[0.04] dark:border-white/[0.06] transition-colors duration-300"
     >
       <div className="max-w-[1640px] mx-auto">

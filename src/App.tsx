@@ -7,6 +7,7 @@ import PhilosophyCards from './components/PhilosophyCards';
 import ProcessSection from './components/ProcessSection';
 import ServicesShowcase from './components/ServicesShowcase';
 import PortfolioGrid from './components/PortfolioGrid';
+import AboutSection from './components/AboutSection';
 import FaqSection from './components/FaqSection';
 import FooterSection from './components/FooterSection';
 import {
@@ -79,6 +80,7 @@ export default function App() {
         <ProcessSection />
         <ServicesShowcase onOpenInquiry={handleOpenInquiry} />
         <PortfolioGrid onSelectProject={setSelectedProject} />
+        <AboutSection onOpenInquiry={() => handleOpenInquiry('Brand Identity & Systems')} />
         <FaqSection />
       </main>
 

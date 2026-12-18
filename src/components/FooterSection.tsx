@@ -121,6 +121,15 @@ export default function FooterSection({ onOpenInquiry }: FooterSectionProps) {
                   onClick={(e) => navigateToSection(e, '#about')}
                   className="hover:text-[#DF2734] transition-colors"
                 >
+                  About Me
+                </a>
+              </li>
+              <li>
+                <a
+                  href="#philosophy"
+                  onClick={(e) => navigateToSection(e, '#philosophy')}
+                  className="hover:text-[#DF2734] transition-colors"
+                >
                   Design Philosophy
                 </a>
               </li>
